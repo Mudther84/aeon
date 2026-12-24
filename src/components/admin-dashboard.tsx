@@ -1,8 +1,5 @@
-'use client'
-
 import { useState } from 'react'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { Link, useNavigate } from 'react-router-dom'
 import useSWR from 'swr'
 import { ArrowLeft, ArrowRight, Box, BriefcaseBusiness, Check, CircleAlert, Layers3, LogOut, Pencil, Plus, Search, ShieldCheck, Trash2, X } from 'lucide-react'
 
@@ -22,7 +19,7 @@ const fetcher = async <T,>(url: string): Promise<T> => {
 const statusLabel: Record<Project['status'], string> = { PLANNING: 'Planning', IN_PROGRESS: 'In progress', ON_HOLD: 'On hold', COMPLETED: 'Completed' }
 
 export function AdminDashboard() {
-  const router = useRouter()
+  const navigate = useNavigate()
   const [section, setSection] = useState<'products' | 'projects'>('products')
   const [productForm, setProductForm] = useState<ProductForm>(blankProduct)
   const [projectForm, setProjectForm] = useState<ProjectForm>(blankProject)
@@ -86,12 +83,12 @@ export function AdminDashboard() {
   }
   async function signOut() {
     await request('/api/backend/auth/logout', 'POST').catch(() => undefined)
-    router.push('/login'); router.refresh()
+    navigate('/login')
   }
 
   if (authLoading) return <main className="admin-loading"><div className="auth-spinner" /> Checking your account…</main>
-  if (authError || !user) return <main className="admin-access"><div className="access-card"><span className="brand-mark">f.</span><h1>Sign in to continue.</h1><p>Your session may have expired. Sign in to return to your dashboard.</p><Link className="button-dark" href="/login">Go to sign in <ArrowRight size={15} /></Link></div></main>
-  if (user.role !== 'ADMIN') return <main className="admin-access"><div className="access-card"><ShieldCheck size={30} /><h1>Admin access only.</h1><p>This account does not have permission to manage the store.</p><Link className="text-link" href="/">Back to the shop <ArrowRight size={14} /></Link></div></main>
+  if (authError || !user) return <main className="admin-access"><div className="access-card"><span className="brand-mark">f.</span><h1>Sign in to continue.</h1><p>Your session may have expired. Sign in to return to your dashboard.</p><Link className="button-dark" to="/login">Go to sign in <ArrowRight size={15} /></Link></div></main>
+  if (user.role !== 'ADMIN') return <main className="admin-access"><div className="access-card"><ShieldCheck size={30} /><h1>Admin access only.</h1><p>This account does not have permission to manage the store.</p><Link className="text-link" to="/">Back to the shop <ArrowRight size={14} /></Link></div></main>
 
   const visibleProducts = products.filter((product) => `${product.name} ${product.category}`.toLowerCase().includes(search.toLowerCase()))
   const visibleProjects = projects.filter((project) => `${project.name} ${project.clientName} ${project.owner}`.toLowerCase().includes(search.toLowerCase()))
@@ -100,7 +97,7 @@ export function AdminDashboard() {
   return (
     <main className="admin-shell">
       <aside className="admin-sidebar">
-        <Link className="brand admin-brand" href="/"><span className="brand-mark">f.</span><span>form <i>&</i> flora</span></Link>
+        <Link className="brand admin-brand" to="/"><span className="brand-mark">f.</span><span>form <i>&</i> flora</span></Link>
         <span className="admin-label">WORKSPACE</span>
         <nav className="admin-nav" aria-label="Admin sections">
           <button className={section === 'products' ? 'active' : ''} onClick={() => { setSection('products'); setSearch(''); closeForms() }}><Box size={17} /> Products <span>{products.length}</span></button>
@@ -111,7 +108,7 @@ export function AdminDashboard() {
       </aside>
 
       <section className="admin-main">
-        <header className="admin-topbar"><Link href="/" className="store-link"><ArrowLeft size={14} /> View storefront</Link><span className="admin-role"><ShieldCheck size={14} /> Administrator</span></header>
+        <header className="admin-topbar"><Link to="/" className="store-link"><ArrowLeft size={14} /> View storefront</Link><span className="admin-role"><ShieldCheck size={14} /> Administrator</span></header>
         <div className="admin-content">
           <div className="admin-heading"><div><span className="eyebrow">YOUR LITTLE CORNER OF THE INTERNET</span><h1>{section === 'products' ? <>The <em>good things.</em></> : <>Things in <em>progress.</em></>}</h1><p>{section === 'products' ? 'Thoughtful products, all in one place.' : 'Keep your projects moving, one good step at a time.'}</p></div><button className="button-dark admin-create" onClick={() => section === 'products' ? startProduct() : startProject()}><Plus size={16} /> Add {section === 'products' ? 'product' : 'project'}</button></div>
 
