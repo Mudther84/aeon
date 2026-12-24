@@ -3,9 +3,10 @@
 # dependencies
 /node_modules
 
-# next.js
-/.next/
-/out/
+# vite
+/dist/
+/dist-ssr/
+*.local
 
 # production
 /build
@@ -18,10 +19,10 @@ yarn-error.log*
 
 # env files
 .env*
+!.env.example
 
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
